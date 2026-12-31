@@ -72,7 +72,9 @@ export function clesDe(bits) {
 //    byId,             // { itemId: recette }
 //    farm,             // data.farm
 //    prices,           // { itemId: { ville: { sell, buy, ageH } } }
-//    manual,           // { itemId: prix forcé à la main }
+//    manual,           // { itemId: prix forcé à la main }  (remplace le prix d'achat)
+//    perso,            // { itemId: ma valeur }  3e façon d'obtenir l'ingrédient,
+//                      //   à côté d'acheter et de cultiver (stock, récolte de l'île…)
 //    villesAchat,      // string[]  villes où l'on accepte d'acheter
 //    craftCity,        // 'auto' | nom de ville | 'none'
 //    eventBonus,       // 0 | 10 | 20
@@ -209,6 +211,9 @@ export function methodsFor(id, seen, ctx) {
   if (b) opts.push({ method: 'buy', cost: b.price, where: b.city });
   const g = growCost(id, ctx);
   if (g) opts.push(g);                       // porte déjà son propre `where`
+  // 3e possibilité : ta propre valeur (ton stock, ta récolte, ce que tu l'as payé).
+  const mv = ctx.perso && ctx.perso[id];
+  if (mv != null && mv >= 0) opts.push({ method: 'perso', cost: mv, where: 'ma valeur' });
   const c = craftCost(id, seen, ctx);
   if (c) opts.push({ method: 'craft', cost: c.cost, where: null, tags: c.tags });
   return opts;

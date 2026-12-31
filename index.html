@@ -380,6 +380,10 @@
                       {{ methodLabel(m.method) }} {{ fmt(m.cost) }}
                       <span v-if="m.where" class="where">({{ m.where }})</span>
                     </span>
+                    <span class="method perso-saisie" @click.stop title="Ta propre valeur par unité (stock, récolte de ton île, prix payé…) : 3e possibilité, choisie si c'est la moins chère ou si tu la forces">
+                      Ma valeur <input type="number" min="0" step="1" style="width:90px;margin-left:4px"
+                        :value="perso[ing.id] ?? ''" placeholder="silver / u"
+                        @click.stop @change="setPerso(ing.id, $event)"></span>
                     <span v-if="ing.overridden" class="forced">📌 forcé</span>
                     <span v-if="!ing.options.length" class="method na">prix manquant
                       <input type="number" style="width:90px;margin-left:6px" placeholder="silver"

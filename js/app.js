@@ -24,6 +24,10 @@ createApp({
     const volumes = reactive({});            // id -> { ville: {vol, avgPrice} }
     const manual = reactive({});             // id -> prix manuel
     const methodOverride = reactive({});     // "recetteId|ingId" -> méthode forcée
+    // « Ma valeur » : 3e façon d'obtenir un ingrédient (avec Acheter et Cultiver).
+    // Gardée dans le navigateur d'une visite à l'autre.
+    const CLE_PERSO = 'albion.mesValeurs';
+    const perso = reactive((() => { try { return JSON.parse(localStorage.getItem(CLE_PERSO) || '{}') || {}; } catch { return {}; } })());
     const expanded = reactive({});
     const pricesVersion = ref(0);            // incrémenté à chaque chargement de prix
 
@@ -202,6 +206,12 @@ createApp({
       } finally { chargementVolumes.value = false; }
     }
 
+    function setPerso(id, ev) {
+      const v = parseFloat(String(ev.target.value).replace(/\s/g, '').replace(',', '.'));
+      if (isNaN(v) || v < 0 || ev.target.value === '') delete perso[id]; else perso[id] = v;
+      try { localStorage.setItem(CLE_PERSO, JSON.stringify(perso)); } catch {}
+    }
+
     function setManual(id, ev) {
       const v = parseFloat(ev.target.value);
       if (isNaN(v) || v <= 0) delete manual[id]; else manual[id] = v;
@@ -212,7 +222,7 @@ createApp({
     // aucun filtre de fraîcheur).
     function ctxCalc() {
       return {
-        byId: data.byId, farm: data.farm, prices, manual,
+        byId: data.byId, farm: data.farm, prices, manual, perso,
         villesAchat: s.priceCities, craftCity: s.craftCity,
         eventBonus: s.eventBonus, stationFee: s.stationFee,
         facteurNutrition: s.facteurNutrition,
@@ -225,7 +235,7 @@ createApp({
     // et les prix périmés sont écartés.
     function ctxPlan() {
       return {
-        byId: data.byId, farm: data.farm, prices, manual,
+        byId: data.byId, farm: data.farm, prices, manual, perso,
         villesAchat: p.villesAchat, craftCity: p.craftCity,
         eventBonus: s.eventBonus, stationFee: s.stationFee,
         facteurNutrition: s.facteurNutrition,
@@ -241,7 +251,7 @@ createApp({
     // dans vingt-deux heures.
     function ctxFish() {
       return {
-        byId: data.byId, farm: data.farm, prices, manual,
+        byId: data.byId, farm: data.farm, prices, manual, perso,
         villesAchat: f.achatPartout ? s.priceCities : [f.ville],
         villeRef: f.ville, craftCity: f.ville,
         eventBonus: s.eventBonus, stationFee: s.stationFee,
@@ -256,7 +266,7 @@ createApp({
     const rows = computed(() => {
       void [pricesVersion.value, s.priceCities, s.craftCity, s.eventBonus, s.stationFee,
         s.facteurNutrition, s.focus, s.premium, s.lang, s.seedSource, s.npcDiscount,
-        JSON.stringify(manual), JSON.stringify(methodOverride)];
+        JSON.stringify(manual), JSON.stringify(perso), JSON.stringify(methodOverride)];
       const ctx = ctxCalc();
       const tax = s.premium ? data.economy.taxPremium : data.economy.taxFree;
       const out = [];
@@ -345,7 +355,7 @@ createApp({
     const analysePoissons = computed(() => {
       void [pricesVersion.value, volumesPoissonsCharges.value, f.ville, f.quantite,
         f.undercut, f.partVolume, f.achatPartout, s.focus, s.premium, s.stationFee,
-        s.eventBonus, s.facteurNutrition, JSON.stringify(manual)];
+        s.eventBonus, s.facteurNutrition, JSON.stringify(manual), JSON.stringify(perso)];
       if (!ready.value) return { lignes: [], rrr: 0, couverture: { total: 0, comparables: 0, aucune: 0 } };
       const tax = s.premium ? data.economy.taxPremium : data.economy.taxFree;
       return F.analyser(ctxFish(), volumes, {
@@ -520,7 +530,7 @@ createApp({
       ev.target.dataset.fb = 1;
       ev.target.src = E.RENDER(id.split('@')[0]);
     }
-    const methodLabel = m => ({ buy: 'Acheter', grow: 'Cultiver', craft: 'Fabriquer' })[m] || m;
+    const methodLabel = m => ({ buy: 'Acheter', grow: 'Cultiver', craft: 'Fabriquer', perso: 'Ma valeur' })[m] || m;
     const stationLabel = st =>
       ({ cook: 'Cuisine', alchemist: 'Alchimie', mill: 'Moulin', butcher: 'Boucher' })[st] || st;
 
@@ -557,12 +567,12 @@ createApp({
       // état
       ready, loading, error, statusText, onglet, s, p, CITIES, TIERS, ENCH, STATIONS,
       ETIQUETTES, CONTENU, compteEtiquettes, ecarteesParContenu,
-      prices, manual, expanded,
+      prices, manual, perso, expanded,
       volumesCharges, chargementVolumes, calculEnCours, filtresVides,
       cocherTout, cocherAucun, stationLabel,
       // calculateur
       displayRows, totalDisplayable, hiddenByMargin, ignoreThreshold,
-      fetchPrices, setManual, sortBy, arrow, toggle, chooseMethod,
+      fetchPrices, setManual, setPerso, sortBy, arrow, toggle, chooseMethod,
       // plan
       plan, planParVille, coursesParVille, expositionItems, ecarteesResume, lignesCorrigees,
       fetchVolumes, calculerPlan, viderCache, nameOf,

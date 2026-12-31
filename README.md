@@ -368,3 +368,19 @@ aucune recette de plat ou de potion.
   produit dans la capacité du bâtiment, qui ne se recharge complètement qu'en 24 h. Les
   grosses quantités du plan peuvent donc demander plusieurs stations. Non modélisé : la
   capacité de départ des bâtiments n'est ni dans le wiki ni dans les dumps.
+
+---
+
+## ✍️ « Ma valeur » : 3e façon d'obtenir un ingrédient (décembre 2026)
+
+Dans la décomposition d'une recette, chaque ingrédient propose **Acheter**, **Cultiver** (et
+**Fabriquer** quand il se fabrique) et maintenant **Ma valeur** : une case où tu tapes ta propre
+valeur par unité (ton stock, la récolte de ton île, ce que tu l'as payé…).
+
+- Elle devient une option comme les autres : retenue si c'est la moins chère, ou forcée d'un clic
+  (📌).
+- Elle s'applique à cet ingrédient dans **toutes** les recettes et dans le Plan.
+- Elle est gardée dans le navigateur (`albion.mesValeurs`) ; vider la case la retire.
+- Différence avec le prix manuel existant (« prix manquant ») : celui-ci **remplace** le prix
+  d'achat ; « Ma valeur » s'ajoute **à côté** d'Acheter et de Cultiver.
+
